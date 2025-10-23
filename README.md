@@ -26,10 +26,10 @@ JM_NLME
   self-defined functions sourced in the above functions and main
   analysis.
 
-> `/data`: (**EMPTY**)
+> `/data`:
 
 - `toy_data.rds`: A toy data generated from simulation to illustrate how
-  to use our methods (**Not ready yet**).
+  to use our methods.
 - `raw_data.csv`: (**EMPTY**) DTP data used in the real analysis. The
   data that support the findings of this study are confidential due to
   privacy or ethical restrictions.
