@@ -50,7 +50,7 @@ JM_NLME
 - `00_dependencies.R`: the dependencies packages
 - `01_data_process.R`: reprocess the raw data and produce clean data for
   analysis
-- `02_model_fitting.R`:
+- `02_model_fitting.R`: fit the data by using three methods
 
 > `/figures`: figures used in the paper based on the real data analysis
 
