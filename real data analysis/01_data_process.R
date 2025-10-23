@@ -159,21 +159,11 @@ ggplot(subdat, aes(day_raw, lgcopy, group=patid)) +geom_line()+
   ylab('Viral load in log10 scale')
 
 
-subID_1 <- c("0911-20931","0211-19917","0211-17595")
-subdat <- subset(dat, patid %in% subID_1) %>% filter(!is.na(lgcopy))
-subdat1 <- groupedData(lgcopy~day_raw|patid, data=subdat)
-ggplot(subdat, aes(day_raw, lgcopy, group=patid)) +geom_line()+
-  geom_point(shape=1)+  theme(legend.position="bottom")+
-  xlab('Time in days') + 
-  ylab('Viral load in log10 scale')
-
-
-
 
 
 
 ### save the output data
-saveRDS(dat, here::here("data","for_models_without_GLMM_adj_other","long.data.rds"))
-saveRDS(surv.dat, here::here("data","for_models_without_GLMM_adj_other" ,"surv.data.rds"))
+saveRDS(dat, here::here("data","long.data.rds"))
+saveRDS(surv.dat, here::here("data","surv.data.rds"))
 saveRDS(subID, here::here("data","subID.rds"))
 saveRDS(subdat, here::here("data","subdat.rds"))

@@ -1,8 +1,8 @@
 rm(list=ls())
-source(here::here("analysis", "Models_without_GLMM_adj_other", "00_dependencies.R"))
+source(here::here("real data analysis", "00_dependencies.R"))
 
-dat <- readRDS(here::here("data","for_models_without_GLMM_adj_other","long.data.rds"))
-surv.dat <- readRDS(here::here("data","for_models_without_GLMM_adj_other","surv.data.rds"))
+dat <- readRDS(here::here("data","long.data.rds"))
+surv.dat <- readRDS(here::here("data","surv.data.rds"))
 subID <- readRDS(here::here("data","subID.rds"))
 subdat <-  readRDS(here::here("data","subdat.rds"))
 ########################## source all functions  
@@ -221,7 +221,7 @@ summary(var.fit)
 summary(cox.fit1)$coefficients
 
 
-save.image(file=here("analysis", "Models_without_GLMM_adj_other_supp as time 0", "02_model_fitting.RData"))
+save.image(file=here("analysis", "real data analysis", "02_model_fitting.RData"))
 
 
 
