@@ -65,166 +65,180 @@ knitr::opts_chunk$set(
     + `01_data_process.R`: pre-process the raw data; make and save the analytic data
     + `02_model_fitting.R`: fit models for three methods: JM, TS-1, TS-2
 
-<!-- ### Example: apply the proposed methods to the toy data -->
+### Example: apply the proposed methods to the toy data
 
-<!-- ```{r example, eval=FALSE} -->
+```{r example, eval=FALSE}
 
-<!-- ########################### load packages -->
-<!-- library(nlme) -->
-<!-- library(tidyverse) -->
-<!-- library(Deriv) -->
-<!-- library(stringr) -->
-<!-- library(LaplacesDemon) -->
-<!-- library(purrr) -->
-<!-- library(MASS) -->
-<!-- library(xtable) -->
-
-<!-- rm(list=ls()) -->
-<!-- ########################## source all functions   -->
-<!-- (file.sources = list.files(path=here::here("src"),pattern="*.R$")) -->
-<!-- (file.sources <- paste0(here::here("src"), "/", file.sources)) -->
-<!-- sapply(file.sources,source) -->
-
-<!-- ############################################### -->
-
-<!-- #### Read in the data -->
-<!-- simdat <- readRDS(here::here("data","toy_data.rds")) -->
-
-<!-- # 100 unique patients -->
-<!-- # 15 repeated measurements per patient -->
-<!-- # var: patid, day, lgcopy, cd4 -->
-
-<!-- #### pre-define the functions we need for modeling -->
-<!--     nf1 <- function(p1,p2,p3,t) p1+p2*exp(-p3*t) -->
-<!--     nf2 <- function(p1,p2,p3,t) p1+p2*t+p3*t^2 -->
-
-<!-- #### LB method: nlme() -->
-<!--     cat("--Fit NLME() \n") -->
-<!--     dat_g <- groupedData(lgcopy~day|patid, data=simdat) -->
+########################### load packages
+library(nlme)
+library(tidyverse)
+library(Deriv)
+library(stringr)
+library(LaplacesDemon)
+library(purrr)
+library(MASS)
+library(xtable)
+library(cli)
+library(simsurv)
+library(survival)
+library(SurvRegCensCov)
+library(R.utils)
+library(lme4)
 
 
-<!--     start0 <- c(p1=1,p2=2,p3=3) # random starting values -->
-<!--     nls.fit  <- nls(lgcopy~nf1(p1,p2,p3, day), data=dat_g, start=start0) -->
-<!--     start <- coef(nls.fit) # update starting values -->
-<!--     nlme.fit <- withTimeout({try(nlme(lgcopy~nf1(p1,p2,p3, day),fixed = p1+p2+p3 ~1,random  = p1+p3 ~1, -->
-<!--                      data=dat_g,start=start))},timeout=1.5,onTimeout="warning") -->
-<!-- #### TS method: -->
-<!--     cat("--Runing Two-step model\n") -->
+rm(list=ls())
+########################## source all functions  
+(file.sources = list.files(path=here::here("src"),pattern="*.R$"))
+(file.sources <- paste0(here::here("src"), "/", file.sources))
+sapply(file.sources,source)
 
-<!--     # step 1: fit CD4 model and get predicted true CD4 values -->
-
-<!--     cd4.fit <- try(lme(cd4~day+I(day^2), data=simdat, random=~1|patid)) -->
-<!--     simdat$cd4.pred <- fitted(cd4.fit) -->
-
-<!--     # step 2: Joint modeling mean and variance for NLME -->
-
-<!--     # variance model:   -->
-<!--     sigmaObject_TS <- list(model=~1+cd4.pred+(1|patid), -->
-<!--                            link='log', -->
-<!--                            ran.dist="normal", -->
-<!--                            str.fixed=c(2*log(nlme.fit$sigma), 0), -->
-<!--                            lower.fixed=NULL, -->
-<!--                            upper.fixed=NULL, -->
-<!--                            fixName="alpha", -->
-<!--                            ranName="a", -->
-<!--                            dispName="siga", -->
-<!--                            str.disp=0.5) -->
-<!--     # mean model -->
-<!--     nlmeObject_TS <- list(nf = "nf1", -->
-<!--                           model= lgcopy ~ nf(p1,p2,p3,day), -->
-<!--                           var=c("day"), -->
-<!--                           fixed = p1+p2+p3 ~1, -->
-<!--                           random = p1+p3 ~1, -->
-<!--                           family='normal',  -->
-<!--                           ran.dist='normal', -->
-<!--                           fixName="beta", -->
-<!--                           ranName="u", -->
-<!--                           dispName="d", -->
-<!--                           sigma=sigmaObject_TS,    # residual dispersion model (include residual random eff) -->
-<!--                           ran.Cov=NULL,  # random effect dispersion model (include random random eff (double random eff)) -->
-<!--                           str.fixed=fixef(nlme.fit),  # starting value for fixed effect -->
-<!--                           str.disp=as.numeric(VarCorr(nlme.fit)[,"StdDev"][c("p1", "p3")]),  # starting value for fixed dispersion of random eff -->
-<!--                           lower.fixed=NULL, # lower bounds for fixed eff -->
-<!--                           upper.fixed=rep(100,3), # upper bounds for fixed eff -->
-<!--                           lower.disp=c(0,0), # lower bounds for fixed dispersion of random eff -->
-<!--                           upper.disp=c(Inf,Inf) # upper bounds for  fixed dispersion of random eff) -->
-<!--                           ) -->
-<!--     nlmeObjects_TS=list(nlmeObject_TS) -->
-
-<!--     TS <- try(Rnlme(nlmeObjects=nlmeObjects_TS, long.data=simdat,  -->
-<!--                         idVar="patid", sd.method="HL", dispersion.SD = TRUE, -->
-<!--                         independent.raneff=FALSE)) -->
+###############################################
 
 
-<!-- #### JM method -->
-<!--     cat("--Runing Joint model\n") -->
+#### Read in the data
+long.dat <- readRDS(here::here("data", "toy", "longdat.rds"))
+surv.dat <- readRDS(here::here("data", "toy", "survdat.rds"))
 
-<!--     #### JM -->
-<!--     sigma1 <- list(model=NULL, -->
-<!--                    str.disp=as.numeric(VarCorr(cd4.fit)[,"StdDev"][2]), -->
-<!--                    lower.disp=NULL, -->
-<!--                    upper.disp=NULL, -->
-<!--                    parName="xi") -->
+# 100 unique patients
+# max 50 repeated measurements per patient, 
+# follow-up truncated by event time
+# long var: patid, day, lgcopy, cd4
+# surv var: patid obs_time status
 
-<!--     # measurement error model -->
-<!--     lmeObject_JM <- list(nf = "nf2" , -->
-<!--                          model= cd4 ~ nf(p1,p2,p3,day), -->
-<!--                          var=c("day"), -->
-<!--                          fixed = p1+p2+p3 ~1, -->
-<!--                          random = p1 ~1, -->
-<!--                          family='normal',  -->
-<!--                          ran.dist='normal', -->
-<!--                          fixName="gamma", -->
-<!--                          ranName="b", -->
-<!--                          dispName="sigb", -->
-<!--                          sigma=sigma1,    # residual dispersion model (include residual random eff) -->
-<!--                          ran.Cov=NULL,  # random effect dispersion model (include random random eff (double random eff)) -->
-<!--                          str.fixed=fixef(cd4.fit),  # starting value for fixed effect -->
-<!--                          str.disp=as.numeric(VarCorr(cd4.fit)[,"StdDev"][1]),  # starting value for fixed dispersion of random eff -->
-<!--                          lower.fixed=NULL, # lower bounds for fixed eff -->
-<!--                          upper.fixed=rep(100,3), # upper bounds for fixed eff -->
-<!--                          lower.disp=c(0), # lower bounds for fixed dispersion of random eff -->
-<!--                          upper.disp=c(Inf) # upper bounds for  fixed dispersion of random eff -->
-<!--                          ) -->
-<!--     # variance model:   -->
-<!--     sigma2 <- list(model=~1+cd4.true+(1|patid), -->
-<!--                    link='log', -->
-<!--                    ran.dist="normal", -->
-<!--                    str.fixed=c(2*log(nlme.fit$sigma), 0), -->
-<!--                    lower.fixed=NULL, -->
-<!--                    upper.fixed=NULL, -->
-<!--                    fixName="alpha", -->
-<!--                    ranName="a", -->
-<!--                    dispName="siga", -->
-<!--                    str.disp=0.5, -->
-<!--                    trueVal.model=list(var="cd4.true", model=lmeObject_JM) -->
-<!--                    ) -->
+#### pre-define the functions we need for modeling
+nf1 <- function(p1,p2,p3,t) p1+p2*exp(-p3*t)
+nf2 <- function(p1,p2,p3,t) p1+p2*t+p3*t^2
 
-<!--     # mean model -->
-<!--     nlmeObject_JM <- list(nf = "nf1", -->
-<!--                           model= lgcopy ~ nf(p1,p2,p3,day), -->
-<!--                           var=c("day"), -->
-<!--                           fixed = p1+p2+p3 ~1, -->
-<!--                           random = p1+p3 ~1, -->
-<!--                           family='normal',  -->
-<!--                           ran.dist='normal', -->
-<!--                           fixName="beta", -->
-<!--                           ranName="u", -->
-<!--                           dispName="d", -->
-<!--                           sigma=sigma2,    # residual dispersion model (include residual random eff) -->
-<!--                           ran.Cov=NULL,  # random effect dispersion model (include random random eff (double random eff) -->
-<!--                           str.fixed=fixef(nlme.fit),  # starting value for fixed effect -->
-<!--                           str.disp=as.numeric(VarCorr(nlme.fit)[,"StdDev"][c("p1", "p3")]),  # starting value for fixed dispersion of random eff -->
-<!--                           lower.fixed=NULL, # lower bounds for fixed eff -->
-<!--                           upper.fixed=rep(100,3), # upper bounds for fixed eff -->
-<!--                           lower.disp=c(0,0), # lower bounds for fixed dispersion of random eff -->
-<!--                           upper.disp=c(Inf,Inf) # upper bounds for  fixed dispersion of random eff -->
-<!--                           ) -->
+#### TS-1 method
 
-<!--     nlmeObjects_JM <- list(nlmeObject_JM, lmeObject_JM) -->
+long.dat1 <- groupedData(lgcopy~day|patid, data=long.dat)
 
-<!--     JM <- try(Rnlme(nlmeObjects=nlmeObjects_JM, long.data=simdat,  -->
-<!--                     idVar="patid", sd.method="HL", dispersion.SD = TRUE, -->
-<!--                     independent.raneff="byModel")) -->
-<!-- ``` -->
+# get starting values
+nf <- function(p1,p2,p3,t) p1+p2*exp(-p3*t)
+start0 <- c(p1=1,p2=0.6,p3=0.5)
+nls.fit  <- nls(lgcopy~nf(p1,p2,p3, day), data=long.dat1, start=start0)
+start <- coef(nls.fit)
+
+# fit nlme, without consider modeling the variance
+nlme.fit <- nlme(lgcopy~nf1(p1,p2,p3, day),fixed = p1+p2+p3 ~1,random  = p1+p3 ~1, data=long.dat1,start=start)
+
+# estimate the random effect u3 from nlme.fit
+est_u3 <- data.frame(row.names(ranef(nlme.fit)), scale(ranef(nlme.fit)$p3, center=T,scale=T))
+names(est_u3) <- c("patid", "est_u3")
+
+surv.dat1 <- merge(surv.dat, est_u3, by='patid', all=TRUE)
+
+# fit survival Cox model
+surv.fit1 <- coxph(Surv(obs_time, status)~est_u3 , data=surv.dat1)
+
+#### TS-2 method
+
+# get starting values
+long.dat1$resid <- log((residuals(nlme.fit))^2)
+var.fit <- lmer(resid~cd4+(1|patid), data=long.dat1)
+summary(var.fit)
+
+# variance model:  
+sigma2 <- list(
+  model=~1+cd4+(1|patid),
+  link='log',
+  ran.dist="inverse-Chi",
+  str.fixed=fixef(var.fit),
+  lower.fixed=NULL,
+  upper.fixed=NULL,
+  fixName="alpha",
+  ranName="a",
+  df=3
+)
+
+# mean model
+nlmeObject <- list(
+  nf = "nf1",
+  model= lgcopy ~ nf(p1,p2,p3,day),
+  var=c("day"),
+  fixed = p1+p2+p3 ~1,
+  random = p1+p3 ~1,
+  family='normal', 
+  ran.dist='normal',
+  fixName="beta",
+  ranName="u",
+  dispName="d",
+  sigma=sigma2,    # residual dispersion model (include residual random eff)
+  ran.Cov=NULL,  # random effect dispersion model (include random random eff (double random eff))
+  str.fixed=fixef(nlme.fit),  # starting value for fixed effect
+  str.disp=apply(ranef(nlme.fit),2,sd),  # starting value for fixed dispersion of random eff
+  lower.fixed=NULL, # lower bounds for fixed eff
+  upper.fixed=rep(100,3), # upper bounds for fixed eff
+  lower.disp=c(0,0), # lower bounds for fixed dispersion of random eff
+  upper.disp=c(Inf, Inf) # upper bounds for  fixed dispersion of random eff
+)
+
+nlmeObjects <- list(nlmeObject)
+
+# Identify patients with more than one time point
+patient_counts <- long.dat %>%
+  group_by(patid) %>%
+  summarise(n_obs = n()) %>%
+  filter(n_obs > 1) %>%
+  pull(patid)  # Extract valid patient IDs
+
+long.dat2 <- long.dat %>%
+  filter(patid %in% valid_patients)
+
+surv.dat2 <- surv.dat %>%
+  filter(patid %in% valid_patients)
+
+# Joint modeling mean and variance for nlme
+Rnlme.fit1 <- try(Rnlme(nlmeObjects=nlmeObjects, long.data=long.dat2, 
+                 survObject=NULL, surv.data=NULL,
+                 idVar="patid", eventTime=NULL, survFit=NULL,
+                 sd.method="HL", 
+                 dispersion.SD = TRUE, independent.raneff = "byModel",
+                 iterMax=20,itertol=3e-3, Ptol=2e-2))
+
+# estimate the random effects u3 and a0 from Rnlme()
+surv.dat2 <- surv.dat2 %>%  mutate(est_u3=Rnlme.fit1$Bi[["u3"]],
+                                  est_a0=Rnlme.fit1$Bi[["a0"]])
+
+# fit survival Cox model
+surv.fit2 <- coxph(Surv(obs_time, status)~est_u3+est_a0, data=surv.dat2)
+
+t_val <- Rnlme.fit1$fixedest/Rnlme.fit1$fixedSD
+p_val <- 2*pnorm(abs(t_val), lower.tail=FALSE)
+# age u3 a0
+rbind(round(Rnlme.fit1$fixedest,3), round(Rnlme.fit1$fixedSD,3), round(p_val,3))
+round(summary(surv.fit2)$coeff[,1],3)
+summary(surv.fit2)
+
+#### JM method
+
+## create object for survival model
+survObject <- list(
+  model= obs_time ~ u3+a0,
+  event="status",
+  var=c("u3", "a0"),
+  fixName='eta',
+  lower.fixed=NULL, upper.fixed=NULL,
+  distribution=NULL,
+  str.fixed= c(summary(surv.fit1)$coeff[,1],0))
+
+## fit the baseline cox
+est_a0 <- data.frame(row.names(ranef(var.fit)$patid), 
+                     scale(ranef(var.fit)$patid[["(Intercept)"]], center=T,scale=T))
+names(est_a0) <- c("patid", "est_a0")
+
+surv.dat3 <- merge(surv.dat1, est_a0, by='patid', all=TRUE) %>%
+  filter(patid %in% valid_patients)
+
+surv.fit3 <- coxph(Surv(obs_time, status)~est_u3+est_a0 , data=surv.dat3) 
+
+# Joint modeling mean and variance for nlme & Cox PH
+Rnlme.fit2 <- Rnlme(nlmeObjects=nlmeObjects, long.data=long.dat2, 
+      survObject=survObject, surv.data=surv.dat2,
+      idVar="patid", eventTime="obs_time", survFit=surv.fit3,
+      sd.method="HL", 
+      dispersion.SD = TRUE, independent.raneff = "byModel",
+      iterMax=20,itertol=3e-3, Ptol=2e-2)
+
+```
 
