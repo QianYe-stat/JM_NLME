@@ -28,8 +28,10 @@ JM_NLME
 
 > `/data`:
 
-- `toy_data.rds`: A toy data generated from simulation to illustrate how
-  to use our methods.
+- `/toy`: toy datasets generated from simulation to illustrate how to
+  use our methods.
+  - `longdat.rds`: the data for the longitudinal process
+  - `survdat.rds`: the data for the survival process
 - `raw_data.csv`: (**EMPTY**) DTP data used in the real analysis. The
   data that support the findings of this study are confidential due to
   privacy or ethical restrictions.
