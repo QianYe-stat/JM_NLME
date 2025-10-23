@@ -404,44 +404,11 @@ TS.out <- list(True=c(beta,alpha,eta),Est=est.TS, SD=sd.TS)
 JM.out <- list(True=c(beta,alpha,eta),Est=est.JM, SD=sd.JM, 
                SD.BT=sd.bt.JM, SD.BT1=sd.bt1.JM, SD.BT2=sd.bt2.JM)
 
-saveRDS(list(Naive.out=Naive.out,TS.out=TS.out,JM.out=JM.out), 
-        here::here("simulation","res","s1.rds"))
+#saveRDS(list(Naive.out=Naive.out,TS.out=TS.out,JM.out=JM.out), 
+#        here::here("simulation","res","s1.rds"))
 
 ####### process the simulation results
-res <- readRDS(here::here("simulation", "res" ,"s1.rds"))
-
-naive.out <- res$Naive.out
-ts.out <- res$TS.out
-jm.out <- res$JM.out
-
-naive.out$True <- naive.out$True[1,]
-ts.out$True <- ts.out$True[1,]
-jm.out$True <- jm.out$True[1,]
-
-
-rm.big <- function(out, big, cnt){
-  out.bias <- t(apply(out$Est[,c(1:cnt)], 1, FUN=function(t){abs(t-out$True[c(1:cnt)])/abs(out$True[c(1:cnt)])*100}))
-  out.rm <-  apply(out.bias,1,max)>big
-  cat("\n",  deparse(substitute(out)) ,"output remove", sum(out.rm), "row with rBias >",big ,"%\n")
-  out1 <- out
-  out1$Est <- out$Est[!out.rm,]
-  out1$SD <- out$SD[!out.rm,]
-  
-  out1$Pred.Bias <- out$Pred.Bias[!out.rm,]
-  out1$Pred.MSE <- out$Pred.MSE[!out.rm,]
-  out1$Pred.Coverage <- out$Pred.Coverage[!out.rm,]
-  
-  if(!is.null(out$SD.BT)){
-    out1$SD.BT <- out$SD.BT[!out.rm,]
-    out1$SD.BT1 <- out$SD.BT1[!out.rm,]
-    out1$SD.BT2 <- out$SD.BT2[!out.rm,]
-    out1$Pred.Bias.BT <- out$Pred.Bias.BT[!out.rm,]
-    out1$Pred.MSE.BT <- out$Pred.MSE.BT[!out.rm,]
-    out1$Pred.Coverage.BT <- out$Pred.Coverage.BT[!out.rm,]
-  }
-  
-  return(list(out_df=out1, out.rm=out.rm))
-}
+#res <- readRDS(here::here("simulation", "res" ,"s1.rds"))
 
 
 get_summary<- function(out){
@@ -512,9 +479,9 @@ get_summary<- function(out){
 }
 
 
-(naive <- get_summary(naive.out))
-(ts <- get_summary(ts.out))
-(jm <- get_summary(jm.out))
+(naive <- get_summary(Naive.out))
+(ts <- get_summary(TS.out))
+(jm <- get_summary(JM.out))
 
 
 
