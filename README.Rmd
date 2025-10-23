@@ -30,7 +30,7 @@ knitr::opts_chunk$set(
   + `get_sd_bootstrap2.R`: the function produces adjusted SD by using parametric bootstrapping, when the random effect $a_i$ (see Model (2) in the paper) follows an inverse $\chi^2$ distribution
   + `get_Jloglike.R`, `est_fixed.R`, etc: all the other R files are self-defined functions sourced in the above functions and main analysis. 
 
-> `/data`: 
+> `/data`: (**EMPTY**)
 
   + `toy_data.rds`: A toy data generated from simulation to illustrate how to use our methods (**Not ready yet**). 
   + `raw_data.csv`: (**EMPTY**) DTP data used in the real analysis. The data that support the findings of this study are confidential due to privacy or ethical restrictions.

@@ -26,7 +26,7 @@ JM_NLME
   self-defined functions sourced in the above functions and main
   analysis.
 
-> `/data`:
+> `/data`: (**EMPTY**)
 
 - `toy_data.rds`: A toy data generated from simulation to illustrate how
   to use our methods (**Not ready yet**).
