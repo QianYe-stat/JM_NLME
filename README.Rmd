@@ -178,7 +178,7 @@ nlmeObject <- list(
 nlmeObjects <- list(nlmeObject)
 
 # Identify patients with more than one time point
-patient_counts <- long.dat %>%
+valid_patients <- long.dat %>%
   group_by(patid) %>%
   summarise(n_obs = n()) %>%
   filter(n_obs > 1) %>%
