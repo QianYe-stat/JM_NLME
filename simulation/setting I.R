@@ -151,14 +151,14 @@ sd.bt.JM<- sd.bt1.JM <- sd.bt2.JM <- c()
 for(k in 1:rep){
   cat("\nThis is run", k, "\n")
   
-  nlme.fit <- var.fit   <- surv.fit0 <- surv.fit <- JM1 <- JM2 <- 0
-  class(nlme.fit) <- class(var.fit) <-
+  nlme.fit <- var.fit   <- surv.fit00 <- surv.fit0 <- surv.fit <- JM1 <- JM2 <- 0
+  class(nlme.fit) <- class(var.fit) <- class(surv.fit00) <-
     class(surv.fit0) <- class(surv.fit) <-
     class(JM1) <- class(JM2) <- "try-error"
   
   JM1convg <- JM2convg<-  FALSE
   
-  while(class(nlme.fit)[1]=="try-error"|class(var.fit)=="try-error"|
+  while(class(nlme.fit)[1]=="try-error"|class(var.fit)=="try-error"| class(surv.fit00)=="try-error"|
         class(surv.fit0)=="try-error"|class(surv.fit)=="try-error" |
         class(JM1)=="try-error"|class(JM2)=="try-error"|
         JM1convg==FALSE|JM2convg==FALSE){
@@ -295,12 +295,13 @@ for(k in 1:rep){
         ## fit survival Cox model
         cat("--Fit survival model \n")
         surv.fit0 <- try(coxph(Surv(obs_time, status)~est_u3+est_a0 , data=my.surv.dat))
+        surv.fit00 <- try(coxph(Surv(obs_time, status)~est_u3 , data=my.surv.dat))
       
         #surv.fit <- try(survreg(Surv(obs_time, status)~est_u3+est_a0 , data=my.surv.dat, dist='weibull'))
         cat("--Done \n")
       
       
-       if(class(surv.fit0)!="try-error"){
+       if(class(surv.fit0)!="try-error" & class(surv.fit00)!="try-error"){
         
         #### Two-step 
          
@@ -365,12 +366,12 @@ for(k in 1:rep){
   est.Naive <- rbind(est.Naive, 
                     c(fixef(nlme.fit),
                       fixef(var.fit),
-                      coef(surv.fit0)))
+                      coef(surv.fit00)))
 
   sd.Naive <- rbind(sd.Naive, 
                    c(summary(nlme.fit)$tTable[,"Std.Error"],
                      summary(var.fit)$coefficients[,"Std. Error"],
-                     summary(surv.fit0)$coefficients[,"se(coef)"]))
+                     summary(surv.fit00)$coefficients[,"se(coef)"]))
   
   
   #### TS-JM
@@ -394,12 +395,12 @@ for(k in 1:rep){
 
 }
 
-colnames(est.Naive) <- colnames(sd.Naive) <-
-  colnames(est.TS) <- colnames(sd.TS) <- 
+colnames(est.Naive) <- colnames(sd.Naive) <-colnames(est.JM)[-length(colnames(est.JM))]
+colnames(est.TS) <- colnames(sd.TS) <- 
   colnames(sd.JM) <- colnames(sd.bt.JM) <- 
   colnames(sd.bt1.JM) <- colnames(sd.bt2.JM) <- colnames(est.JM)
  
-Naive.out <- list(True=c(beta,alpha,eta),Est=est.Naive, SD=sd.Naive)
+Naive.out <- list(True=c(beta,alpha,eta[-length(eta)]),Est=est.Naive, SD=sd.Naive)
 TS.out <- list(True=c(beta,alpha,eta),Est=est.TS, SD=sd.TS)
 JM.out <- list(True=c(beta,alpha,eta),Est=est.JM, SD=sd.JM, 
                SD.BT=sd.bt.JM, SD.BT1=sd.bt1.JM, SD.BT2=sd.bt2.JM)
