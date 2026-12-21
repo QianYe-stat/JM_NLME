@@ -71,6 +71,9 @@ knitr::opts_chunk$set(
     + `00_dependencies.R`: install all dependencies packages
     + `01_data_process.R`: pre-process the raw data; make and save the analytic data
     + `02_model_fitting.R`: fit models for three methods: JM, TS-1, TS-2
+    + `03_plot.R`: plot Figure 1 in the paper
+    + `04_diagnotic.R`: generate plots for model diagnostic
+    + `05_bootstrap.R`: generate bootstrap-based SE for JM model  
 
 ### Example: apply the proposed methods to the toy data
 
