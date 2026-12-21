@@ -16,12 +16,10 @@ JM_NLME
 - `00_dependencies.R`: the dependencies packages  
 - `Rnlme.R`: the function which jointly models mean and variance for
   NLME. Measurement error model can be added if needed.
-- `get_sd_bootstrap1.R`: the function produces adjusted SD by using
-  parametric bootstrapping, when the random effect $a_i$ (see Model (2)
-  in the paper) follows a normal distribution
+- `get_sd_bootstrap.R`: the function produces adjusted SD by using
+  parametric bootstrapping, when it is used for time to drop setting
 - `get_sd_bootstrap2.R`: the function produces adjusted SD by using
-  parametric bootstrapping, when the random effect $a_i$ (see Model (2)
-  in the paper) follows an inverse $\chi^2$ distribution
+  parametric bootstrapping, when it is used for time to rebound setting
 - `get_Jloglike.R`, `est_fixed.R`, etc: all the other R files are
   self-defined functions sourced in the above functions and main
   analysis.

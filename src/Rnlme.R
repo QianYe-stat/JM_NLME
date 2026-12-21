@@ -217,7 +217,7 @@ Rnlme <- function(nlmeObjects, survObject=NULL, long.data, surv.data=NULL, idVar
     sd_output <- get_sd_aGH(RespLog=Jloglike, long.data, idVar, 
                                         fixedest0, dispest0, invSIGMA0,Bi, B,
                                         Jfixed, Jraneff,  
-                                        ghsize=ghsize, Silent=T, epsilon=10^{-6}, 
+                                        ghsize=sdghsize, Silent=T, epsilon=10^{-6}, 
                                         parallel=TRUE)
     fixedSD <- sd_output
     cat("done.\n")
@@ -231,7 +231,7 @@ Rnlme <- function(nlmeObjects, survObject=NULL, long.data, surv.data=NULL, idVar
     sd_aGH <-  get_sd_aGH(RespLog=Jloglike, long.data, idVar, 
                           fixedest0, dispest0, invSIGMA0,Bi, B,
                           Jfixed, Jraneff,  
-                          ghsize=ghsize, Silent=T, epsilon=10^{-6}, 
+                          ghsize=sdghsize, Silent=T, epsilon=10^{-6}, 
                           parallel=TRUE)
     fixedSD=list(HL=sd_HL, aGH=sd_aGH)
     cat("done.\n")
