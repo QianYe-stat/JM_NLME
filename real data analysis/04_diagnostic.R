@@ -1,7 +1,7 @@
 rm(list=ls())
-source(here::here("analysis", "Models_without_GLMM_adj_other_supp as time 0", "00_dependencies.R"))
+source(here::here("analysis", "00_dependencies.R"))
 
-load(here("analysis", "Models_without_GLMM_adj_other_supp as time 0", "02_model_fitting.RData"))
+load(here("analysis", "02_model_fitting.RData"))
 
 ### JM
 

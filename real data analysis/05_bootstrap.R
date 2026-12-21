@@ -1,6 +1,6 @@
 rm(list=ls())
 library(here)
-source(here::here("analysis", "Models_without_GLMM_adj_other_supp as time 0", "00_dependencies.R"))
+source(here::here("analysis", "00_dependencies.R"))
 
 ########################## source all functions  
 (file.sources = list.files(path=here::here("src"),pattern="*.R$"))
@@ -9,7 +9,7 @@ sapply(file.sources,source)
 set.seed(123)
 #########################################################
 
-JM.fit <- readRDS(here("analysis", "Models_without_GLMM_adj_other_supp as time 0", "Rnlme.fit.rds"))
+JM.fit <- readRDS(here("analysis", "Rnlme.fit.rds"))
 
 
 t_val <- JM.fit$fixedest/JM.fit$fixedSD

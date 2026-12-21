@@ -82,10 +82,7 @@ dat0 <- dat00 %>% dplyr::select(ID,  FARVDT, DT, VLOAD,  END_FOLLOW_DT,
 
 good_id <- sample(unique(dat0$ID), 4)
 
-good_id <- c("0211-16234", "0114-24304", "0211-18988", "1012-22748",
-             "0211-17347", "0213-23383" )
 
-good_id <- c("0211-16234", "0114-24304", "0211-18988", "1012-22748")
 
 dat_plot <- dat0 %>%
   filter(ID %in% good_id) |> 

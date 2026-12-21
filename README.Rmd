@@ -51,6 +51,9 @@ knitr::opts_chunk$set(
   + `00_dependencies.R`: the dependencies packages 
   + `01_data_process.R`: reprocess the raw data and produce clean data for analysis
   + `02_model_fitting.R`: fit the data by using three methods
+  + `03_plot.R`: plot Figure 1 in the paper
+  + `04_diagnotic.R`: model diagnostic
+  + `05_bootstrap.R`: generate bootstrap-based SE for JM model  
   
 > `/figures`: figures used in the paper based on the real data analysis
   
