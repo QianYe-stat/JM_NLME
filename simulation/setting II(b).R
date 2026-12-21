@@ -70,8 +70,8 @@ generate_ni <- function(n,
 ######################### Simulation setting
 
 set.seed(1)
-rep <- 2
-k.runs <- 2 # number of bootstrap runs
+rep <- 100
+k.runs <- 100 # number of bootstrap runs
 n <- 300
 
 median_target <- 30
@@ -652,10 +652,10 @@ JM.out <- list(True=c(beta,alpha,eta),Est=est.JM, SD=sd.JM,
 Runtime <- list(TS=runtime_JM1, JM=runtime_JM2)
 Log <- attempt_log
 
-list(Naive.out=Naive.out,TS.out=TS.out,JM.out=JM.out, Runtime=Runtime, Log=Log)
+#list(Naive.out=Naive.out,TS.out=TS.out,JM.out=JM.out, Runtime=Runtime, Log=Log)
 
-saveRDS(list(Naive.out=Naive.out,TS.out=TS.out,JM.out=JM.out, Runtime=Runtime, Log=Log), 
-        here::here("simulation","res","s1.rds"))
+#saveRDS(list(Naive.out=Naive.out,TS.out=TS.out,JM.out=JM.out, Runtime=Runtime, Log=Log), 
+#        here::here("simulation","res","s1.rds"))
 
 ####### process the simulation results
 #res <- readRDS(here::here("simulation", "res" ,"s1.rds"))
