@@ -24,6 +24,10 @@ sapply(file.sources,source)
 set.seed(1)
 rep <- 100
 k.runs <- 100 # number of bootstrap runs
+
+rep <- 2
+k.runs <- 2
+
 n <- 200
 ni <- 50
 N <- n*ni
