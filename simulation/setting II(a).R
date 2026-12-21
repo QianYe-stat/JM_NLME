@@ -22,8 +22,8 @@ sapply(file.sources,source)
 ######################### Simulation setting
 
 set.seed(1)
-rep <- 1
-k.runs <- 2 # number of bootstrap runs
+rep <- 100
+k.runs <- 100 # number of bootstrap runs
 n <- 300
 ni <- 10
 N <- n*ni
@@ -584,8 +584,8 @@ Log <- attempt_log
 
 list(Naive.out=Naive.out,TS.out=TS.out,JM.out=JM.out, Runtime=Runtime, Log=Log)
 
-saveRDS(list(Naive.out=Naive.out,TS.out=TS.out,JM.out=JM.out, Runtime, Log), 
-        here::here("simulation","res","s1.rds"))
+#saveRDS(list(Naive.out=Naive.out,TS.out=TS.out,JM.out=JM.out, Runtime, Log), 
+#        here::here("simulation","res","s1.rds"))
 
 ####### process the simulation results
 #res <- readRDS(here::here("simulation", "res" ,"s1.rds"))

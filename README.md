@@ -37,12 +37,22 @@ JM_NLME
 > `/simulation`: R files for different simulation settings (*see details
 > about the simulation design in my paper Section 5*)
 
-- `Setting_I(a)`: Setting I(a): Base scenario - $n=100$ with ~50%
-  censoring rate ($p=1.5$ and $\lambda=0.004$).
-- `Setting_I(b)`: Setting I(b): Larger sample size - $n=200$ with ~50%
-  censoring rate ($p=1.5$ and $\lambda=0.004$).
-- `Setting_I(c)`: Setting I(c): Lower censoring rate - $n=100$ with ~20%
-  censoring rate ($p=1.5$ and $\lambda=0.02$).
+- `Setting_I(a)`: Setting I(a): $n=100$ subjects, $n_i=50$ equally
+  spaced longitudinal measurements per subject, and ~50% censoring rate
+  ($p=1.5$ and $\kappa=0.004$).
+- `Setting_I(b)`: Setting I(b): $n=200$ subjects, $n_i=50$ equally
+  spaced longitudinal measurements per subject, and ~50% censoring rate
+  ($p=1.5$ and $\kappa=0.004$).
+- `Setting_I(c)`: Setting I(c): $n=100$ subjects, $n_i=50$ equally
+  spaced longitudinal measurements per subject, and ~20% censoring rate
+  ($p=1.5$ and $\kappa=0.02$).
+- `Setting_II(a)`: Setting II(a): $n=300$ subjects, $n_i=10$ equally
+  spaced longitudinal measurements per subject, and approximately 50%
+  censoring rate ($p=1.5$ and $\kappa=0.004$).
+- `Setting_II(b)`: Setting II(b): $n=300$ subjects, $n_i$ varies across
+  subjects while maintaining an average of approximately 10 measurements
+  per subject, and approximately 50% censoring rate ($p=1.5$ and
+  $\kappa=0.004$).
 
 > `/real data analysis`: R files for real data analysis (*see details in
 > my paper Section 4*)
